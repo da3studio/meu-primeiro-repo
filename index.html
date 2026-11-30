@@ -86,6 +86,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .hud{position:absolute;right:10px;bottom:10px;left:10px;display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:4px;pointer-events:none}
 .chip{font:500 11px var(--font-data);font-variant-numeric:tabular-nums;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
 .chip.free{border-color:var(--accent);color:var(--accent)}
+.chip.warn{border-color:var(--danger);color:var(--danger);white-space:normal;text-align:right}
 .toast{position:absolute;left:10px;bottom:44px;max-width:min(360px,calc(100% - 20px));background:var(--fg);color:var(--bg);
   padding:7px 11px;border-radius:6px;font-size:13px;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;pointer-events:none}
 .toast.show{opacity:1;transform:none}
@@ -215,6 +216,7 @@ input[type=color]{width:28px;height:24px;padding:0;border:1px solid var(--line);
         <button class="btn on" id="btnSnap" title="Encaixe em 25 cm e 15°">Encaixe</button>
       </div>
       <div class="hud">
+        <span class="chip warn" id="chipWarn" hidden></span>
         <span class="chip" id="chipState">Câmera no trajeto</span>
         <span class="chip" id="chipCam"></span>
       </div>
@@ -704,6 +706,26 @@ function refreshDerived() {
   for (const k of K) { const m = new THREE.Mesh(dotGeo, dotMat); m.position.fromArray(k.pos); pathDots.add(m); }
   const box = new THREE.Box3().setFromObject(world);
   if (box.isEmpty()) bounds.set(new THREE.Vector3(), 10); else box.getBoundingSphere(bounds);
+  syncWarning();
+}
+/* Trechos do trajeto em que a câmera entra em algum objeto ou no chão: [{hit, from, to}] */
+function pathHits() {
+  const K = state.keys, out = new Map();
+  if (K.length < 2) return [];
+  const boxes = [];
+  for (const o of state.objects) nodes.get(o.id)?.traverse(m => { if (m.isMesh) boxes.push([o.name, new THREE.Box3().setFromObject(m).expandByScalar(0.15)]); });
+  const P = new THREE.Vector3(), mark = (hit, t) => { const h = out.get(hit); h ? (h.to = t) : out.set(hit, { hit, from: t, to: t }); };
+  for (let i = 0; i <= 96; i++) {
+    const t = r3(state.duration * i / 96); P.fromArray(sampleShot(t).pos);
+    if (P.y < 0.1) mark('o chão', t);
+    for (const [name, b] of boxes) if (b.containsPoint(P)) mark(name, t);
+  }
+  return [...out.values()];
+}
+function syncWarning() {
+  const hits = pathHits(), chip = $('#chipWarn');
+  chip.hidden = !hits.length;
+  if (hits.length) chip.textContent = 'A câmera atravessa ' + hits.slice(0, 2).map(h => `${h.hit} (${fmt(h.from, 1)} a ${fmt(h.to, 1)} s)`).join(' e ') + (hits.length > 2 ? ` e mais ${hits.length - 2}` : '');
 }
 function depthFar(includeView) {
   let m = includeView ? cam.position.distanceTo(bounds.center) : 0;
@@ -1240,18 +1262,7 @@ function rebuildAll() {
 window.blocosCamera = {
   load(data) { applyImport(normalizeImport(data)); return { objects: state.objects.length, keys: state.keys.length, duration: state.duration, aspect: state.aspect, size: exportSize() }; },
   /* trechos em que a câmera entra em algum objeto ou no chão */
-  check() {
-    const K = state.keys, out = [];
-    if (K.length < 2) return out;
-    const boxes = state.objects.map(o => [o.name, new THREE.Box3().setFromObject(nodes.get(o.id)).expandByScalar(0.15)]);
-    const P = new THREE.Vector3();
-    for (let i = 0; i <= 96; i++) {
-      const t = state.duration * i / 96; P.fromArray(sampleShot(t).pos);
-      if (P.y < 0.1) out.push({ t: r3(t), hit: 'chão' });
-      for (const [name, b] of boxes) if (b.containsPoint(P)) out.push({ t: r3(t), hit: name });
-    }
-    return out;
-  },
+  check() { return pathHits(); },
   frame(t) { setPlaying(false); setPlayhead(t); return frameDataUrl(); },
   async video() {
     await exportVideo();
