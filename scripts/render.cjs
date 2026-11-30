@@ -60,10 +60,8 @@ catch { console.error('Falta o Playwright. Instale com: npm i -D playwright && n
   if (ff.status === 0) console.log(`Folha de contato: ${sheet}`);
   if (ext !== '.mp4') console.log('Aviso: este navegador não tem codificador H.264, então o vídeo saiu em WebM.');
   if (hits.length) {
-    const by = {};
-    for (const h of hits) (by[h.hit] ??= []).push(h.t);
     console.log('Atenção: a câmera atravessa objetos. Ajuste os keyframes:');
-    for (const [k, ts] of Object.entries(by)) console.log(`  - ${k}: de ${ts[0].toFixed(2)} s a ${ts.at(-1).toFixed(2)} s`);
+    for (const h of hits) console.log(`  - ${h.hit}: de ${h.from.toFixed(2)} s a ${h.to.toFixed(2)} s`);
     process.exitCode = 3;
   }
 })().catch(e => { console.error('Erro: ' + e.message); process.exit(1); });

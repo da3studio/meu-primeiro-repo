@@ -46,7 +46,9 @@ de blocos", siga estes passos sem pedir confirmação a cada um.
 - Metros, Y para cima, chão em y = 0. Volume principal na origem, com a
   fachada principal virada para +Z (a câmera fica em z positivo).
 - `pos` é o centro da **base** do objeto. `size` é largura (X), altura (Y),
-  profundidade (Z). `rotY` em graus.
+  profundidade (Z). `rotY` em graus. Para peças inclinadas (cabos, varais,
+  lonas), use `"rot": [x, y, z]` no lugar: um bloco comprido em X com
+  `[0, giro, inclinação]` gira no plano e sobe ou desce ao longo do comprimento.
 - Tipos: `box`, `cylinder`, `sphere`, `ramp` (lado alto em +X), `roof`
   (cumeeira ao longo de Z), `tree` (size = [altura × 3]), `person`
   ([1.7, 1.7, 1.7]) e `car` (comprimento em X, [4.4, 4.4, 4.4]).

@@ -86,6 +86,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .hud{position:absolute;right:10px;bottom:10px;left:10px;display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:4px;pointer-events:none}
 .chip{font:500 11px var(--font-data);font-variant-numeric:tabular-nums;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
 .chip.free{border-color:var(--accent);color:var(--accent)}
+.chip.warn{border-color:var(--danger);color:var(--danger);white-space:normal;text-align:right}
 .toast{position:absolute;left:10px;bottom:44px;max-width:min(360px,calc(100% - 20px));background:var(--fg);color:var(--bg);
   padding:7px 11px;border-radius:6px;font-size:13px;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;pointer-events:none}
 .toast.show{opacity:1;transform:none}
@@ -138,6 +139,10 @@ input[type=color]{width:28px;height:24px;padding:0;border:1px solid var(--line);
 .tl-opts input[type=number]{width:62px}
 
 .frame .ref{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
+.refbox{position:absolute;top:10px;right:10px;width:min(170px,30%);display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px}
+.refbox img{display:block;width:100%;max-height:150px;object-fit:contain;border-radius:3px;background:var(--panel-2)}
+.refbox .row{flex-wrap:nowrap}
+.refbox .btn{flex:1;min-width:0;padding:3px 4px;font-size:12px}
 .modal{position:fixed;inset:0;z-index:20;background:var(--mask);display:grid;place-items:center;overflow-y:auto;padding-block:16px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .modal-card{width:min(580px,100%);display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
@@ -160,6 +165,8 @@ input[type=color]{width:28px;height:24px;padding:0;border:1px solid var(--line);
   .timeline{order:2}
   .palette{order:3}
   .props{order:4}
+  .refbox{top:48px;width:84px}
+  .refbox .row{flex-direction:column}
   .palette{flex-direction:row;flex-wrap:wrap;overflow:visible}
   .palette .label{flex-basis:100%}
   .palette hr{display:none}
@@ -214,7 +221,15 @@ input[type=color]{width:28px;height:24px;padding:0;border:1px solid var(--line);
         <button class="btn" data-mode="scale" title="Redimensionar (R)">Tamanho</button>
         <button class="btn on" id="btnSnap" title="Encaixe em 25 cm e 15°">Encaixe</button>
       </div>
+      <div class="refbox" id="refBox" hidden>
+        <img id="refThumb" alt="Imagem de referência">
+        <div class="row">
+          <button class="btn" id="btnRefMode" title="Mostra a imagem por cima do quadro para conferir o enquadramento">Sobrepor</button>
+          <button class="btn" id="btnRefOff">Remover</button>
+        </div>
+      </div>
       <div class="hud">
+        <span class="chip warn" id="chipWarn" hidden></span>
         <span class="chip" id="chipState">Câmera no trajeto</span>
         <span class="chip" id="chipCam"></span>
       </div>
@@ -275,9 +290,8 @@ input[type=color]{width:28px;height:24px;padding:0;border:1px solid var(--line);
         <div class="field"><span>Altura (m)</span><div class="with-num" style="grid-template-columns:minmax(0,1fr) auto">
           <input type="number" id="nHeight" step="0.1" aria-label="Altura da câmera">
           <button class="btn" id="btnEye" title="Altura dos olhos de uma pessoa em pé">Olho 1,60</button></div></div>
-        <div class="field" id="refRow" hidden><span>Referência</span><div class="with-num" style="grid-template-columns:minmax(0,1fr) auto">
-          <input type="range" id="rRef" min="0" max="100" step="5" value="45" aria-label="Opacidade da imagem de referência">
-          <button class="btn" id="btnRefOff">Remover</button></div></div>
+        <div class="field" id="refRow" hidden><span>Referência</span>
+          <input type="range" id="rRef" min="10" max="100" step="5" value="45" aria-label="Opacidade da imagem sobreposta"></div>
         <span class="label" style="margin-top:4px">Movimentos prontos</span>
         <div class="moves">
           <button class="btn" data-move="dollyIn">Avançar</button><button class="btn" data-move="dollyOut">Recuar</button>
@@ -328,7 +342,7 @@ input[type=color]{width:28px;height:24px;padding:0;border:1px solid var(--line);
       <img id="aiThumb" alt="" hidden>
       <div class="col">
         <button class="btn" id="aiChoose">Escolher imagem</button>
-        <label class="check"><input type="checkbox" id="aiUseRef" checked> Mostrar a imagem por cima do quadro, para conferir o enquadramento</label>
+        <p class="hint">A imagem fica em miniatura no canto da cena, sem cobrir os blocos. O botão Sobrepor a coloca por cima do quadro quando você quiser conferir o enquadramento.</p>
       </div>
     </div>
     <div id="aiAuto" hidden>
@@ -704,6 +718,26 @@ function refreshDerived() {
   for (const k of K) { const m = new THREE.Mesh(dotGeo, dotMat); m.position.fromArray(k.pos); pathDots.add(m); }
   const box = new THREE.Box3().setFromObject(world);
   if (box.isEmpty()) bounds.set(new THREE.Vector3(), 10); else box.getBoundingSphere(bounds);
+  syncWarning();
+}
+/* Trechos do trajeto em que a câmera entra em algum objeto ou no chão: [{hit, from, to}] */
+function pathHits() {
+  const K = state.keys, out = new Map();
+  if (K.length < 2) return [];
+  const boxes = [];
+  for (const o of state.objects) nodes.get(o.id)?.traverse(m => { if (m.isMesh) boxes.push([o.name, new THREE.Box3().setFromObject(m).expandByScalar(0.15)]); });
+  const P = new THREE.Vector3(), mark = (hit, t) => { const h = out.get(hit); h ? (h.to = t) : out.set(hit, { hit, from: t, to: t }); };
+  for (let i = 0; i <= 96; i++) {
+    const t = r3(state.duration * i / 96); P.fromArray(sampleShot(t).pos);
+    if (P.y < 0.1) mark('o chão', t);
+    for (const [name, b] of boxes) if (b.containsPoint(P)) mark(name, t);
+  }
+  return [...out.values()];
+}
+function syncWarning() {
+  const hits = pathHits(), chip = $('#chipWarn');
+  chip.hidden = !hits.length;
+  if (hits.length) chip.textContent = 'A câmera atravessa ' + hits.slice(0, 2).map(h => `${h.hit} (${fmt(h.from, 1)} a ${fmt(h.to, 1)} s)`).join(' e ') + (hits.length > 2 ? ` e mais ${hits.length - 2}` : '');
 }
 function depthFar(includeView) {
   let m = includeView ? cam.position.distanceTo(bounds.center) : 0;
@@ -1063,6 +1097,7 @@ Regras do espaço:
 - "pos" é o centro da BASE do objeto: x e z no centro, y na altura em que a base apoia.
 - "size" é [largura em X, altura em Y, profundidade em Z]. "rotY" gira em graus em torno do eixo vertical.
 - "color" é a cor média do material, em hexadecimal.
+- Para peças inclinadas (cabos, varais de luz, guirlandas, coberturas e lonas em declive), troque "rotY" por "rot": [x, y, z] em graus. Um bloco comprido em X com "rot": [0, giro, inclinação] gira no plano e depois sobe ou desce ao longo do comprimento.
 
 Tipos disponíveis:
 - "box": bloco. Use para volumes, paredes, lajes, muros, portas, janelas e pisos.
@@ -1104,7 +1139,7 @@ function normalizeImport(data) {
     const color = String(it.color ?? it.cor ?? '');
     objects.push({
       id: uid(), type, name: String(it.name ?? it.nome ?? CATALOG[type].label).slice(0, 60),
-      p, r: vec3(it.r) ?? [0, r3(Number(it.rotY ?? it.rot_y ?? 0) || 0), 0],
+      p, r: vec3(it.rot ?? it.r) ?? [0, r3(Number(it.rotY ?? it.rot_y ?? 0) || 0), 0],
       s: size.map(v => clamp(Math.abs(v), 0.01, 2000)), color: /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : CATALOG[type].color,
     });
   }
@@ -1142,12 +1177,16 @@ function applyImport({ objects, camera, keys = [], settings = {} }) {
 }
 
 const sampler = window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
-let aiFile = null, aiCtl = null, refUrl = null;
+let aiFile = null, aiCtl = null, refUrl = null, refOverlay = false;
 const aiStatus = msg => { $('#aiStatus').textContent = msg; };
-function setReference(on) {
-  const img = $('#refImg');
-  if (on && refUrl) { img.src = refUrl; img.hidden = false; $('#refRow').hidden = false; img.style.opacity = $('#rRef').value / 100; }
-  else { img.hidden = true; img.removeAttribute('src'); $('#refRow').hidden = true; }
+/* A referência fica em miniatura no canto; só cobre o quadro enquanto "Sobrepor" está ligado. */
+function syncReference() {
+  const img = $('#refImg'), over = refOverlay && !!refUrl;
+  $('#refBox').hidden = !refUrl;
+  if (refUrl) $('#refThumb').src = refUrl; else $('#refThumb').removeAttribute('src');
+  img.hidden = !over; $('#refRow').hidden = !over;
+  if (over) { img.src = refUrl; img.style.opacity = $('#rRef').value / 100; } else img.removeAttribute('src');
+  $('#btnRefMode').textContent = over ? 'Tirar de cima' : 'Sobrepor'; $('#btnRefMode').classList.toggle('on', over);
 }
 function openAI() { $('#aiPrompt').value = scenePrompt(); aiStatus(''); $('#aiModal').hidden = false; $('#aiChoose').focus(); }
 function closeAI() { aiCtl?.abort(); $('#aiModal').hidden = true; }
@@ -1164,13 +1203,13 @@ $('#fileImage').onchange = e => {
     const a = probe.naturalWidth / probe.naturalHeight;
     const best = Object.keys(ASPECTS).sort((x, y) => Math.abs(Math.log(ASPECTS[x] / a)) - Math.abs(Math.log(ASPECTS[y] / a)))[0];
     if (best !== state.aspect) { state.aspect = best; commit(); $('#selAspect').value = best; layout(); }
-    $('#aiPrompt').value = scenePrompt(); setReference($('#aiUseRef').checked);
+    $('#aiPrompt').value = scenePrompt(); refOverlay = false; syncReference();
   };
   probe.src = refUrl;
 };
-$('#aiUseRef').onchange = e => setReference(e.target.checked);
+$('#btnRefMode').onclick = () => { refOverlay = !refOverlay; syncReference(); };
 $('#rRef').oninput = e => { $('#refImg').style.opacity = e.target.value / 100; };
-$('#btnRefOff').onclick = () => { $('#aiUseRef').checked = false; setReference(false); };
+$('#btnRefOff').onclick = () => { if (refUrl) URL.revokeObjectURL(refUrl); refUrl = null; refOverlay = false; $('#aiThumb').hidden = true; syncReference(); };
 const AI_ERR = {
   not_granted: 'O Claude não foi liberado para esta página. Use a opção de copiar e colar abaixo.',
   sampling_disabled: 'O Claude não está disponível nesta conta. Use a opção de copiar e colar abaixo.',
@@ -1240,18 +1279,7 @@ function rebuildAll() {
 window.blocosCamera = {
   load(data) { applyImport(normalizeImport(data)); return { objects: state.objects.length, keys: state.keys.length, duration: state.duration, aspect: state.aspect, size: exportSize() }; },
   /* trechos em que a câmera entra em algum objeto ou no chão */
-  check() {
-    const K = state.keys, out = [];
-    if (K.length < 2) return out;
-    const boxes = state.objects.map(o => [o.name, new THREE.Box3().setFromObject(nodes.get(o.id)).expandByScalar(0.15)]);
-    const P = new THREE.Vector3();
-    for (let i = 0; i <= 96; i++) {
-      const t = state.duration * i / 96; P.fromArray(sampleShot(t).pos);
-      if (P.y < 0.1) out.push({ t: r3(t), hit: 'chão' });
-      for (const [name, b] of boxes) if (b.containsPoint(P)) out.push({ t: r3(t), hit: name });
-    }
-    return out;
-  },
+  check() { return pathHits(); },
   frame(t) { setPlaying(false); setPlayhead(t); return frameDataUrl(); },
   async video() {
     await exportVideo();

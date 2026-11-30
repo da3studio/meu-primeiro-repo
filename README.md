@@ -47,8 +47,9 @@ de uma foto, já com a câmera no ponto de vista da imagem.
 - **Com qualquer outra IA**: clique em *Copiar prompt*, envie o prompt junto
   com a imagem, e cole de volta o JSON que ela responder.
 
-A imagem fica por cima do quadro, com opacidade ajustável, para conferir o
-enquadramento. O formato do JSON é este:
+A imagem fica em miniatura no canto da cena, sem cobrir os blocos. O botão
+**Sobrepor** a coloca por cima do quadro, com opacidade ajustável, para
+conferir o enquadramento. O formato do JSON é este:
 
 ```json
 {
