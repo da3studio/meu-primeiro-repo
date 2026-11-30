@@ -1,0 +1,518 @@
+{
+ "aspect": "4:3",
+ "duration": 8,
+ "fps": 24,
+ "ease": "smooth",
+ "objects": [
+  {
+   "type": "box",
+   "name": "Piso praça",
+   "pos": [0, 0, -5],
+   "size": [80, 0.04, 80],
+   "color": "#3a3632"
+  },
+  {
+   "type": "cylinder",
+   "name": "Mastro central",
+   "pos": [0, 0, 0],
+   "size": [0.3, 11, 0.3],
+   "color": "#e8e2d0"
+  },
+  {
+   "type": "box",
+   "name": "Pedestal estátua",
+   "pos": [0.8, 0, -14],
+   "size": [1.2, 1.2, 1.2],
+   "color": "#8a8478"
+  },
+  {
+   "type": "box",
+   "name": "Estátua dourada",
+   "pos": [0.8, 1.2, -14],
+   "size": [0.7, 2, 0.7],
+   "color": "#d9a520"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda frente 1",
+   "pos": [0, 9.5, 12],
+   "size": [50, 0.5, 0.3],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda frente 2",
+   "pos": [0, 8.8, 9],
+   "size": [50, 0.5, 0.3],
+   "color": "#f2c230",
+   "rot": [0, 4, 0]
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda frente 3",
+   "pos": [0, 8.2, 6],
+   "size": [50, 0.5, 0.3],
+   "color": "#f2c230",
+   "rot": [0, -4, 0]
+  },
+  {
+   "type": "cylinder",
+   "name": "Poste madeira esq",
+   "pos": [-16, 0, 0.5],
+   "size": [0.4, 7, 0.4],
+   "color": "#7a4526"
+  },
+  {
+   "type": "cylinder",
+   "name": "Poste madeira dir",
+   "pos": [19, 0, 0],
+   "size": [0.4, 7, 0.4],
+   "color": "#7a4526"
+  },
+  {
+   "type": "cylinder",
+   "name": "Poste fundo esq",
+   "pos": [-11, 0, -8],
+   "size": [0.4, 7, 0.4],
+   "color": "#7a4526"
+  },
+  {
+   "type": "cylinder",
+   "name": "Poste fundo dir",
+   "pos": [12, 0, -6],
+   "size": [0.4, 7, 0.4],
+   "color": "#7a4526"
+  },
+  {
+   "type": "box",
+   "name": "Tenda esq 1",
+   "pos": [-17, 0, -5],
+   "size": [5, 2.8, 4],
+   "color": "#e0a81c",
+   "rot": [0, 30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Letreiro Plumero",
+   "pos": [-15.98, 2.2, -3.24],
+   "size": [5, 1.4, 0.12],
+   "color": "#c8321e",
+   "rot": [0, 30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Estrela esq 1",
+   "pos": [-15.98, 4.2, -3.24],
+   "size": [1.8, 1.8, 0.12],
+   "color": "#a8281e",
+   "rot": [0, 30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Tenda esq 2",
+   "pos": [-13, 0, -12],
+   "size": [5, 2.8, 4],
+   "color": "#e0a81c",
+   "rot": [0, 30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Letreiro Fipe",
+   "pos": [-11.98, 2.2, -10.24],
+   "size": [4, 1.4, 0.12],
+   "color": "#c8321e",
+   "rot": [0, 30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Estrela esq 2",
+   "pos": [-11.98, 4.2, -10.24],
+   "size": [1.8, 1.8, 0.12],
+   "color": "#a8281e",
+   "rot": [0, 30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Tenda esq 3",
+   "pos": [-10, 0, -19],
+   "size": [5, 2.8, 4],
+   "color": "#e0a81c",
+   "rot": [0, 30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Letreiro Pollitos",
+   "pos": [-8.98, 2.2, -17.24],
+   "size": [4, 1.4, 0.12],
+   "color": "#c8321e",
+   "rot": [0, 30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Estrela esq 3",
+   "pos": [-8.98, 4.2, -17.24],
+   "size": [1.8, 1.8, 0.12],
+   "color": "#a8281e",
+   "rot": [0, 30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Tenda esq frente",
+   "pos": [-24, 0, 3],
+   "size": [6, 2.8, 4],
+   "color": "#e0a81c",
+   "rot": [0, 50, 0]
+  },
+  {
+   "type": "box",
+   "name": "Letreiro esq frente",
+   "pos": [-22.4, 2.2, 4.3],
+   "size": [5, 1.4, 0.12],
+   "color": "#c8321e",
+   "rot": [0, 50, 0]
+  },
+  {
+   "type": "box",
+   "name": "Tenda dir 1",
+   "pos": [16, 0, -1],
+   "size": [5, 2.8, 4],
+   "color": "#e0a81c",
+   "rot": [0, -30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Letreiro Catavinos",
+   "pos": [14.98, 2.2, 0.76],
+   "size": [5, 1.4, 0.12],
+   "color": "#c8321e",
+   "rot": [0, -30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Estrela dir 1",
+   "pos": [14.98, 4.2, 0.76],
+   "size": [2, 2, 0.12],
+   "color": "#a8281e",
+   "rot": [0, -30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Tenda dir 2",
+   "pos": [11, 0, -9],
+   "size": [5, 2.8, 4],
+   "color": "#e0a81c",
+   "rot": [0, -30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Letreiro Ensayo",
+   "pos": [9.98, 2.2, -7.24],
+   "size": [4, 1.4, 0.12],
+   "color": "#c8321e",
+   "rot": [0, -30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Estrela dir 2",
+   "pos": [9.98, 4.2, -7.24],
+   "size": [1.8, 1.8, 0.12],
+   "color": "#a8281e",
+   "rot": [0, -30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Tenda dir 3",
+   "pos": [8, 0, -17],
+   "size": [5, 2.8, 4],
+   "color": "#e0a81c",
+   "rot": [0, -30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Letreiro dir 3",
+   "pos": [6.98, 2.2, -15.24],
+   "size": [4, 1.4, 0.12],
+   "color": "#c8321e",
+   "rot": [0, -30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Estrela dir 3",
+   "pos": [6.98, 4.2, -15.24],
+   "size": [1.8, 1.8, 0.12],
+   "color": "#a8281e",
+   "rot": [0, -30, 0]
+  },
+  {
+   "type": "box",
+   "name": "Tenda dir frente",
+   "pos": [24, 0, 4],
+   "size": [6, 2.8, 4],
+   "color": "#e0a81c",
+   "rot": [0, -50, 0]
+  },
+  {
+   "type": "box",
+   "name": "Prédio esq",
+   "pos": [-32, 0, -2],
+   "size": [10, 10, 24],
+   "color": "#d8d2c4"
+  },
+  {
+   "type": "box",
+   "name": "Prédio fundo esq",
+   "pos": [-14, 0, -38],
+   "size": [24, 11, 8],
+   "color": "#b9b3a6"
+  },
+  {
+   "type": "box",
+   "name": "Prédio fundo centro",
+   "pos": [6, 0, -40],
+   "size": [16, 13, 8],
+   "color": "#c9c3b5"
+  },
+  {
+   "type": "box",
+   "name": "Prédio fundo dir",
+   "pos": [24, 0, -36],
+   "size": [20, 11, 8],
+   "color": "#aaa59a"
+  },
+  {
+   "type": "box",
+   "name": "Prédio dir",
+   "pos": [34, 0, -6],
+   "size": [10, 10, 24],
+   "color": "#bdb7aa"
+  },
+  {
+   "type": "tree",
+   "name": "Árvore fundo esq",
+   "pos": [-4, 0, -26],
+   "size": [5, 5, 5],
+   "color": "#2f4a2a"
+  },
+  {
+   "type": "tree",
+   "name": "Árvore fundo dir",
+   "pos": [6, 0, -26],
+   "size": [5, 5, 5],
+   "color": "#2f4a2a"
+  },
+  {
+   "type": "box",
+   "name": "Multidão",
+   "pos": [0, 0.04, -2],
+   "size": [30, 1.6, 20],
+   "color": "#2b2622"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 1",
+   "pos": [-5.5, 0, 16.5],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#1f1d1c"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 2",
+   "pos": [-3.6, 0, 15.5],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#1f1d1c"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 3",
+   "pos": [-1.2, 0, 14.5],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#8a6f4d"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 4",
+   "pos": [0.4, 0, 14],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#1f1d1c"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 5",
+   "pos": [1.6, 0, 16.8],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#2a2a2a"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 6",
+   "pos": [2.8, 0, 14.5],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#1c2433"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 7",
+   "pos": [5, 0, 15.5],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#d8cdb8"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 8",
+   "pos": [-6.5, 0, 13],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#e6dfd0"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 9",
+   "pos": [-3, 0, 12],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#33373d"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 10",
+   "pos": [1.5, 0, 11.5],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#1f1d1c"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 11",
+   "pos": [4.5, 0, 12],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#26262b"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 12",
+   "pos": [7.5, 0, 13],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#1f1d1c"
+  },
+  {
+   "type": "person",
+   "name": "Pessoa 13",
+   "pos": [-9, 0, 11],
+   "size": [1.7, 1.7, 1.7],
+   "color": "#3a2f2a"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 1",
+   "pos": [11.0, 8.5, -0.0],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 0, -11.6],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 2",
+   "pos": [9.53, 8.5, -5.5],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 30, -11.6],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 3",
+   "pos": [5.5, 8.5, -9.53],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 60, -11.6],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 4",
+   "pos": [0.0, 8.5, -11.0],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 90, -11.6],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 5",
+   "pos": [-5.5, 8.5, -9.53],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 120, -11.6],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 6",
+   "pos": [-9.53, 8.5, -5.5],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 150, -11.6],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 7",
+   "pos": [-11.0, 8.5, -0.0],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 180, -11.6],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 8",
+   "pos": [-9.53, 8.5, 5.5],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 210, -11.6],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 9",
+   "pos": [-5.5, 8.5, 9.53],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 240, -11.6],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 10",
+   "pos": [-0.0, 8.5, 11.0],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 270, -11.6],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 11",
+   "pos": [5.5, 8.5, 9.53],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 300, -11.6],
+   "color": "#f2c230"
+  },
+  {
+   "type": "box",
+   "name": "Guirlanda radial 12",
+   "pos": [9.53, 8.5, 5.5],
+   "size": [22.46, 0.5, 0.3],
+   "rot": [0, 330, -11.6],
+   "color": "#f2c230"
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "pos": [0.3, 2.3, 19],
+   "target": [0, 5.5, 0],
+   "focal": 16
+  },
+  {
+   "t": 4,
+   "pos": [0.2, 3.6, 12],
+   "target": [0, 6, -2],
+   "focal": 16
+  },
+  {
+   "t": 8,
+   "pos": [0, 5.2, 5.5],
+   "target": [0, 7, -8],
+   "focal": 16
+  }
+ ]
+}

@@ -1085,6 +1085,7 @@ Regras do espaço:
 - "pos" é o centro da BASE do objeto: x e z no centro, y na altura em que a base apoia.
 - "size" é [largura em X, altura em Y, profundidade em Z]. "rotY" gira em graus em torno do eixo vertical.
 - "color" é a cor média do material, em hexadecimal.
+- Para peças inclinadas (cabos, varais de luz, guirlandas, coberturas e lonas em declive), troque "rotY" por "rot": [x, y, z] em graus. Um bloco comprido em X com "rot": [0, giro, inclinação] gira no plano e depois sobe ou desce ao longo do comprimento.
 
 Tipos disponíveis:
 - "box": bloco. Use para volumes, paredes, lajes, muros, portas, janelas e pisos.
@@ -1126,7 +1127,7 @@ function normalizeImport(data) {
     const color = String(it.color ?? it.cor ?? '');
     objects.push({
       id: uid(), type, name: String(it.name ?? it.nome ?? CATALOG[type].label).slice(0, 60),
-      p, r: vec3(it.r) ?? [0, r3(Number(it.rotY ?? it.rot_y ?? 0) || 0), 0],
+      p, r: vec3(it.rot ?? it.r) ?? [0, r3(Number(it.rotY ?? it.rot_y ?? 0) || 0), 0],
       s: size.map(v => clamp(Math.abs(v), 0.01, 2000)), color: /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : CATALOG[type].color,
     });
   }
