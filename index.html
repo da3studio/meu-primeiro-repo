@@ -806,7 +806,7 @@ async function exportVideo() {
   const [w, h] = exportSize(), fps = +state.fps, N = Math.max(2, Math.round(state.duration * fps));
   const bitrate = clamp(Math.round(w * h * fps * 0.22), 4e6, 20e6);
   const saved = viewPose(), ui = { title: $('#ovTitle'), text: $('#ovText'), bar: $('#ovBar') };
-  busy = true; cancelExport = false; exportFar = depthFar(false);
+  busy = true; cancelExport = false; lastExport = null; exportFar = depthFar(false);
   $('#overlay').hidden = false; $('#ovMeter').hidden = false; $('#ovVideo').hidden = true;
   $('#ovCancel').hidden = false; $('#ovSave').hidden = true; $('#ovClose').hidden = true;
   ui.title.textContent = 'Renderizando vídeo'; ui.bar.style.width = '0';
@@ -866,14 +866,18 @@ async function exportVideo() {
   } else if ($('#ovClose').hidden) closeOverlay();
 }
 function closeOverlay() { $('#overlay').hidden = true; const v = $('#ovVideo'); v.pause(); }
-function exportFrame() {
-  if (busy) return;
+function frameDataUrl() { // a vista atual, no tamanho final
   const [w, h] = exportSize(), saved = viewPose();
   exportFar = depthFar(true);
   renderer.setPixelRatio(1); renderer.setSize(w, h, false);
   renderShotFrame(saved, w, h);
   const url = canvas.toDataURL('image/png');
   exportFar = null; applyPose(saved); layout();
+  return url;
+}
+function exportFrame() {
+  if (busy) return;
+  const url = frameDataUrl();
   const bin = atob(url.split(',')[1]), bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   saveFile(`${fileBase()}_quadro-${String(Math.round(playT * state.fps) + 1).padStart(3, '0')}.png`, new Blob([bytes], { type: 'image/png' }));
@@ -1105,19 +1109,36 @@ function normalizeImport(data) {
     });
   }
   if (!objects.length) throw new Error('vazio');
-  const c = data?.camera, cp = vec3(c?.pos), ct = vec3(c?.target);
-  const camera = cp && ct ? { pos: cp, target: ct, focal: clamp(Number(c.focal) || 24, 12, 120), roll: clamp(Number(c.roll) || 0, -45, 45) } : null;
-  return { objects, camera };
+  const pose = c => { const cp = vec3(c?.pos), ct = vec3(c?.target); return cp && ct ? { pos: cp, target: ct, focal: clamp(Number(c.focal) || 24, 12, 120), roll: clamp(Number(c.roll) || 0, -45, 45) } : null; };
+  const camera = pose(data?.camera);
+  // movimento completo (opcional): keyframes com o instante "t" em segundos
+  const keys = [];
+  for (const k of [].concat(data?.keys ?? data?.keyframes ?? [])) {
+    const q = pose(k), t = Number(k?.t ?? k?.time);
+    if (q && isFinite(t) && t >= 0 && t <= 60) keys.push({ t: r3(t), ...q });
+  }
+  keys.sort((a, b) => a.t - b.t);
+  for (let i = keys.length - 1; i > 0; i--) if (keys[i].t - keys[i - 1].t < 0.04) keys.splice(i, 1);
+  const settings = {}, pick = (k, ok) => { if (ok(data?.[k])) settings[k] = data[k]; };
+  pick('aspect', v => v in ASPECTS); pick('fps', v => [24, 25, 30].includes(v)); pick('res', v => [720, 1080].includes(+v));
+  pick('ease', v => v in EASE); pick('path', v => v === 'curve' || v === 'line'); pick('pass', v => ['color', 'clay', 'depth'].includes(v));
+  const dur = Math.round(Number(data?.duration));
+  if (dur >= 1 && dur <= 60) settings.duration = dur;
+  return { objects, camera, keys, settings };
 }
-function applyImport({ objects, camera }) {
-  state.objects = objects; state.keys = camera ? [{ t: 0, ...camera }] : [];
+function applyImport({ objects, camera, keys = [], settings = {} }) {
+  Object.assign(state, settings);
+  if (keys.length && keys.at(-1).t > state.duration) state.duration = Math.ceil(keys.at(-1).t);
+  state.objects = objects; state.keys = keys.length ? keys : camera ? [{ t: 0, ...camera }] : [];
+  camera = state.keys.length > 0;
   commit(); playT = 0; rebuildAll();
   if (!camera) { // sem câmera: enquadra a cena inteira
     const d = Math.max(12, bounds.radius * 2.2);
     cam.position.set(bounds.center.x - d * 0.45, Math.max(1.6, bounds.radius * 0.35), bounds.center.z + d);
     orbit.target.copy(bounds.center); followShot = false;
   }
-  toast(`Cena montada com ${objects.length} objetos${camera ? ' e a câmera da imagem no primeiro keyframe' : ''}. Ctrl+Z desfaz.`);
+  const k = state.keys.length;
+  toast(`Cena montada com ${objects.length} objetos${k > 1 ? ` e ${k} keyframes de câmera` : k ? ' e a câmera no primeiro keyframe' : ''}. Ctrl+Z desfaz.`);
 }
 
 const sampler = window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
@@ -1215,6 +1236,33 @@ function rebuildAll() {
   playT = Math.min(playT, state.duration);
   if (state.keys.length) setPlayhead(playT); else { followShot = false; syncTimeline(); }
 }
+/* API para automação (scripts/render.cjs): carrega uma cena em JSON, confere o trajeto e exporta sem cliques. */
+window.blocosCamera = {
+  load(data) { applyImport(normalizeImport(data)); return { objects: state.objects.length, keys: state.keys.length, duration: state.duration, aspect: state.aspect, size: exportSize() }; },
+  /* trechos em que a câmera entra em algum objeto ou no chão */
+  check() {
+    const K = state.keys, out = [];
+    if (K.length < 2) return out;
+    const boxes = state.objects.map(o => [o.name, new THREE.Box3().setFromObject(nodes.get(o.id)).expandByScalar(0.15)]);
+    const P = new THREE.Vector3();
+    for (let i = 0; i <= 96; i++) {
+      const t = state.duration * i / 96; P.fromArray(sampleShot(t).pos);
+      if (P.y < 0.1) out.push({ t: r3(t), hit: 'chão' });
+      for (const [name, b] of boxes) if (b.containsPoint(P)) out.push({ t: r3(t), hit: name });
+    }
+    return out;
+  },
+  frame(t) { setPlaying(false); setPlayhead(t); return frameDataUrl(); },
+  async video() {
+    await exportVideo();
+    if (!lastExport) return null;
+    const bytes = new Uint8Array(await lastExport.blob.arrayBuffer()); let bin = '';
+    for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+    closeOverlay();
+    return { name: lastExport.name, base64: btoa(bin) };
+  },
+};
+
 $('#btnPlay').innerHTML = PLAY;
 rebuildAll();
 requestAnimationFrame(tick);

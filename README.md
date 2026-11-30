@@ -63,6 +63,28 @@ Medidas em metros, Y para cima. `pos` é o centro da base do objeto e `size` é
 largura, altura e profundidade. Tipos aceitos: `box`, `cylinder`, `sphere`,
 `ramp`, `roof`, `tree`, `person` e `car`.
 
+### Automação: do pedido ao vídeo, sem abrir a ferramenta
+
+Em uma sessão do Claude Code com este repositório, basta descrever o vídeo ou
+enviar um render. O Claude escreve a cena em `cenas/`, renderiza e entrega o
+MP4. As instruções que ele segue estão em [`CLAUDE.md`](CLAUDE.md).
+
+Para rodar à mão:
+
+```bash
+npm install
+node scripts/render.cjs cenas/exemplo-casa-piscina.json
+```
+
+A pasta `saida/` recebe o vídeo, o PNG do primeiro quadro e uma folha de
+contato com 8 quadros. O script avisa se a câmera atravessar algum objeto.
+Opções: `--out pasta`, `--pass color|clay|depth` e `--res 720|1080`. Fora do
+Claude Code é preciso instalar o Playwright:
+`npm i -D playwright && npx playwright install chromium`.
+
+O mesmo JSON pode ser colado na ferramenta em **Cena por imagem**, e ela
+carrega os blocos e o movimento de câmera.
+
 ### Do bloco ao vídeo realista
 
 1. Exporte o PNG do primeiro quadro e gere a imagem realista dele em uma IA de

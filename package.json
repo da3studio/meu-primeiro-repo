@@ -1,0 +1,12 @@
+{
+  "name": "blocos-e-camera",
+  "private": true,
+  "description": "Maquete de blocos com câmera animada, para gerar o vídeo-guia de movimento usado em IA de vídeo.",
+  "scripts": {
+    "render": "node scripts/render.cjs"
+  },
+  "devDependencies": {
+    "mp4-muxer": "5.2.2",
+    "three": "0.170.0"
+  }
+}
